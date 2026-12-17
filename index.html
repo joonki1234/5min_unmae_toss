@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>수능 언매 5분</title>
+<style>
+  :root{
+    --bg1:#FFFBEA;
+    --bg2:#FCEFBE;
+    --card:#FFFDF6;
+    --card2:#FBF1D4;
+    --ink:#3A2F10;
+    --sub:#8C7F4E;
+    --accent:#D9A016;
+    --accent-dark:#A87908;
+    --accent-soft:#FBEEC0;
+    --warm:#F0A23A;
+    --warm-soft:#FCEEDA;
+    --good:#2FAE66;
+    --good-soft:#E3F5E8;
+    --bad:#E2583F;
+    --bad-soft:#FBEAE6;
+    --line:#F0E2AE;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+    background:linear-gradient(160deg, var(--bg1), var(--bg2));
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+  }
+  .app{
+    width:100%;
+    max-width:460px;
+    min-height:100vh;
+    position:relative;
+    padding:0 14px 28px;
+  }
+  button{font-family:inherit;}
+  .screen{animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- shared card/btn ---------- */
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:0 10px 26px rgba(47,174,102,0.09);
+    border:1px solid var(--line);
+    margin-bottom:14px;
+  }
+  button.primary{
+    width:100%;
+    border:none;
+    background:linear-gradient(135deg,#E8B22A,#A87908);
+    color:#fff;
+    font-size:17px;
+    font-weight:800;
+    padding:18px;
+    border-radius:18px;
+    cursor:pointer;
+    box-shadow:0 12px 22px rgba(168,121,8,0.28);
+  }
+  button.primary:active{transform:scale(0.98);}
+  button.primary:disabled{
+    background:#EBDFAE;
+    color:#A79A68;
+    box-shadow:none;
+    cursor:not-allowed;
+  }
+  button.ghost{
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--accent-dark);
+    font-size:13.5px;
+    font-weight:700;
+    padding:12px;
+    border-radius:14px;
+    cursor:pointer;
+  }
+  button.secondary-tile{
+    flex:1;
+    border:1px solid var(--line);
+    background:var(--card2);
+    color:var(--ink);
+    font-size:13.5px;
+    font-weight:700;
+    padding:14px 10px;
+    border-radius:16px;
+    cursor:pointer;
+    text-align:center;
+    line-height:1.5;
+  }
+  button.secondary-tile .sub{display:block;font-size:11px;color:var(--sub);font-weight:600;margin-top:2px;}
+  .tag{
+    display:inline-block;
+    font-size:12px;
+    font-weight:700;
+    color:var(--accent-dark);
+    background:var(--accent-soft);
+    padding:4px 10px;
+    border-radius:999px;
+  }
+
+  /* ---------- splash ---------- */
+  .splash{
+    position:fixed;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#E8B22A,#A87908);
+    color:#fff;
+    text-align:center;
+    gap:14px;
+    z-index:50;
+  }
+  .splash .mark{
+    width:96px;height:96px;border-radius:26px;
+    background:rgba(255,255,255,0.14);
+    display:flex;align-items:center;justify-content:center;
+    font-size:40px;font-weight:900;
+    margin-bottom:4px;
+  }
+  .splash h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-0.2px;}
+  .splash p{margin:0;font-size:13.5px;opacity:0.92;font-weight:500;}
+
+  /* ---------- home ---------- */
+  header.top{
+    padding:22px 2px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  header.top .logo-chip{
+    width:38px;height:38px;border-radius:11px;
+    background:linear-gradient(135deg,#E8B22A,#A87908);
+    color:#fff;font-weight:900;font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  header.top .title{font-size:16.5px;font-weight:800;}
+  header.top .sub{font-size:11.5px;color:var(--sub);font-weight:600;}
+
+  .motive-card{
+    display:flex;
+    gap:10px;
+  }
+  .motive-pill{
+    flex:1;
+    background:var(--card2);
+    border-radius:16px;
+    padding:14px 12px;
+    text-align:center;
+  }
+  .motive-pill .big{font-size:18px;font-weight:900;color:var(--accent-dark);}
+  .motive-pill .lbl{font-size:11.5px;color:var(--sub);font-weight:700;margin-top:2px;}
+
+  .cta-wrap{
+    margin:18px 0 14px;
+    text-align:center;
+  }
+  .cta-wrap .cta-sub{
+    font-size:12.5px;color:var(--sub);font-weight:600;margin-bottom:10px;
+  }
+  .done-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--good-soft);color:var(--good);
+    font-weight:800;font-size:13px;
+    padding:7px 14px;border-radius:999px;margin-bottom:10px;
+  }
+
+  .secrow{display:flex;gap:10px;margin-top:4px;}
+
+  /* ---------- area picker ---------- */
+  .backbar{
+    display:flex;align-items:center;gap:8px;
+    padding:20px 2px 6px;
+    font-weight:700;font-size:14.5px;
+  }
+  .backbar .back-btn{
+    width:30px;height:30px;border-radius:50%;
+    border:1px solid var(--line);background:var(--card);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:15px;color:var(--ink);
+  }
+  .area-opt{
+    display:flex;align-items:center;gap:12px;
+    padding:16px;
+    border-radius:16px;
+    border:1px solid var(--line);
+    background:var(--card);
+    margin-bottom:10px;
+    cursor:pointer;
+  }
+  .area-opt .emo{font-size:24px;width:36px;text-align:center;}
+  .area-opt .txt b{display:block;font-size:14.5px;}
+  .area-opt .txt span{font-size:12px;color:var(--sub);}
+  .area-opt.disabled{opacity:0.5;cursor:default;}
+  .area-opt.disabled .txt span{color:var(--bad);}
+
+  /* ---------- quiz ---------- */
+  .quiz-topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 2px 10px;
+  }
+  .quiz-topbar .prog{font-weight:800;font-size:14px;color:var(--accent-dark);}
+  .quiz-topbar .timer{
+    font-variant-numeric:tabular-nums;
+    font-weight:900;font-size:17px;
+    color:var(--ink);
+    background:var(--card);
+    border:1px solid var(--line);
+    padding:5px 12px;border-radius:999px;
+  }
+  .quiz-topbar .timer.low{color:var(--bad);}
+  .pause-btn{
+    width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--line);background:var(--card);
+    font-size:14px;cursor:pointer;
+  }
+  .tabrow{
+    display:flex;gap:8px;margin-bottom:10px;
+  }
+  .tabrow button{
+    flex:1;
+    padding:10px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    background:var(--card);
+    font-weight:700;font-size:13.5px;
+    color:var(--sub);
+    cursor:pointer;
+  }
+  .tabrow button.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+  }
+  .passage-box{
+    font-size:14.5px;line-height:1.85;white-space:pre-wrap;
+    color:#3A2F10;
+    padding:16px;background:var(--card2);border-radius:14px;
+    border:1px solid var(--line);
+    max-height:44vh;overflow-y:auto;
+  }
+  .q-area{min-height:10px;}
+  .q-title{font-size:15px;font-weight:700;margin-bottom:12px;line-height:1.55;}
+  .opt{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:13px 14px;border-radius:13px;
+    border:1.5px solid var(--line);
+    margin-bottom:8px;cursor:pointer;
+    font-size:14px;line-height:1.55;
+    background:var(--card);
+  }
+  .opt .circ{font-weight:800;color:var(--accent-dark);flex-shrink:0;}
+  .opt.selected{border-color:var(--accent);background:var(--accent-soft);font-weight:700;}
+  .opt.correct{border-color:var(--good);background:var(--good-soft);}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft);}
+  .quiz-bottom{margin-top:14px;}
+
+  .pause-overlay{
+    position:absolute;inset:0;
+    background:rgba(251,247,238,0.92);
+    backdrop-filter:blur(2px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;border-radius:var(--radius);
+    z-index:5;
+  }
+  .pause-overlay .emo{font-size:34px;}
+
+  /* ---------- result ---------- */
+  .score-card{text-align:center;padding:30px 10px 22px;}
+  .score-card .score{font-size:40px;font-weight:900;color:var(--accent-dark);}
+  .score-card .score span{font-size:18px;color:var(--sub);font-weight:700;}
+  .score-card .time-line{
+    margin-top:10px;font-size:14.5px;font-weight:700;color:var(--ink);
+  }
+  .score-card .goal-badge{
+    display:inline-block;margin-top:8px;
+    font-size:12.5px;font-weight:800;
+    padding:5px 12px;border-radius:999px;
+  }
+  .goal-badge.good{background:var(--good-soft);color:var(--good);}
+  .goal-badge.bad{background:var(--warm-soft);color:var(--warm);}
+
+  .review-row{
+    display:flex;align-items:center;gap:10px;
+    padding:12px 6px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .review-row:last-child{border-bottom:none;}
+  .review-row .mark{
+    width:26px;height:26px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:13px;color:#fff;flex-shrink:0;
+  }
+  .review-row .mark.o{background:var(--good);}
+  .review-row .mark.x{background:var(--bad);}
+  .review-row .rtxt{font-size:13.5px;font-weight:600;flex:1;}
+  .review-row .chev{color:var(--sub);font-size:12px;}
+  .review-explain{
+    display:none;
+    font-size:13px;line-height:1.7;color:#5c5230;
+    background:var(--warm-soft);border:1px solid #f0dcb3;
+    border-radius:12px;padding:10px 12px;margin:0 6px 10px;
+  }
+  .review-explain.show{display:block;}
+
+  .result-actions{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+  button.share-btn{
+    width:100%;border:none;border-radius:16px;padding:15px;
+    background:var(--ink);color:#fff;font-weight:800;font-size:14.5px;cursor:pointer;
+  }
+  button.ad-btn{
+    width:100%;border-radius:16px;padding:15px;
+    background:var(--warm-soft);color:#8a5d14;border:1.5px dashed var(--warm);
+    font-weight:800;font-size:14.5px;cursor:pointer;
+  }
+  button.bonus-btn{
+    width:100%;border-radius:16px;padding:15px;
+    background:var(--accent-soft);color:var(--accent-dark);border:1.5px dashed var(--accent);
+    font-weight:800;font-size:14.5px;cursor:pointer;
+  }
+
+  /* ---------- toast / modal ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
+    background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;
+    padding:11px 18px;border-radius:999px;z-index:90;
+    box-shadow:0 10px 24px rgba(0,0,0,0.2);
+    opacity:0;transition:opacity .2s ease;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+
+  .modal-back{
+    position:fixed;inset:0;background:rgba(20,30,20,0.45);
+    display:flex;align-items:center;justify-content:center;
+    z-index:80;padding:20px;
+  }
+  .modal-box{
+    background:var(--card);border-radius:20px;padding:26px 22px;
+    max-width:340px;width:100%;text-align:center;
+  }
+  .modal-box .emo{font-size:34px;margin-bottom:6px;}
+  .modal-box h3{margin:0 0 8px;font-size:16.5px;}
+  .modal-box p{margin:0 0 18px;font-size:13px;color:var(--sub);line-height:1.6;}
+
+  footer.foot{
+    text-align:center;font-size:11px;color:#B3A270;margin-top:16px;line-height:1.7;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+/* ======================= 문제 데이터 =======================
+   type: '문법' | '매체'  — 영역별 연습에서 필터링에 쓰여요.
+   세트를 추가하려면 이 배열에 같은 형식으로 객체를 추가하면 됩니다.
+================================================================ */
+const QUESTION_SETS = [
+  {
+    id:1, type:"문법", tag:"문법 · 음운 변동",
+    passage:
+`음운 변동은 어떤 음운이 다른 음운으로 바뀌거나(교체), 없어지거나(탈락), 새로 생기거나(첨가), 두 음운이 합쳐져 하나의 음운으로 바뀌는 것(축약)을 말한다. 예를 들어 '국밥'이 [국빱]으로 발음되는 것은 안울림소리 뒤에서 예사소리가 된소리로 바뀌는 교체(된소리되기)에 해당하고, '좋고'가 [조코]로 발음되는 것은 'ㅎ'과 'ㄱ'이 합쳐져 거센소리 'ㅋ'이 되는 축약(거센소리되기)에 해당한다.`,
+    questions:[
+      {q:"'솜이불'이 [솜니불]로 발음될 때 나타나는 음운 변동으로 가장 적절한 것은?",
+       options:["교체","탈락","첨가","축약","음운 변동이 일어나지 않는다."],
+       answer:2, explain:"합성어에서 앞말이 자음으로 끝나고 뒷말이 '이'로 시작할 때 'ㄴ'이 새로 생기는 현상(ㄴ 첨가)이므로 '첨가'에 해당해요. 정답은 ③이에요."},
+      {q:"'놓다'가 [노타]로 발음될 때 나타나는 음운 변동으로 가장 적절한 것은?",
+       options:["교체","탈락","첨가","축약","음운 변동이 일어나지 않는다."],
+       answer:3, explain:"받침 'ㅎ'과 뒤이은 'ㄷ'이 합쳐져 거센소리 'ㅌ'으로 줄어들었으므로 두 음운이 합쳐지는 '축약'에 해당해요. 정답은 ④예요."},
+      {q:"'앞마당'이 [암마당]으로 발음될 때 나타나는 음운 변동으로 가장 적절한 것은?",
+       options:["비음화(교체)","유음화(교체)","구개음화(교체)","된소리되기(교체)","모음 탈락"],
+       answer:0, explain:"받침 'ㅍ'이 비음 'ㅁ' 앞에서 비음 'ㅁ'으로 바뀌는 비음화이며, 다른 음운으로 바뀌는 것이므로 '교체'에 속해요. 정답은 ①이에요."}
+    ]
+  },
+  {
+    id:2, type:"매체", tag:"매체 · 뉴스 기사 분석",
+    passage:
+`다음은 한 포털 사이트에 게시된 신문 기사의 일부이다.
+
+제목: 폭염 속 전력 수요 '역대 최고'
+부제: 어제 오후 2시 기준 최대 전력 수요 95.2GW 기록… 전문가들 "절전 동참 필요"
+
+이 기사는 포털 사이트 첫 화면에도 함께 게시되었으며, 댓글 창이 활성화되어 있어 독자들이 실시간으로 의견을 남기고 다른 독자의 댓글에 공감을 표시할 수 있다.`,
+    questions:[
+      {q:"윗글에 나타난 매체 언어의 특성으로 가장 적절한 것은?",
+       options:["독자와 실시간으로 상호작용할 수 없는 일방향 매체이다.","제목에 작은따옴표를 사용하여 수치의 의미를 강조하고 있다.","부제는 기사의 신뢰성을 낮추는 요소로 작용한다.","전문가의 말이 인용되지 않아 신뢰성이 떨어진다.","포털에 게시된 기사는 공식적인 표현을 전혀 사용하지 않는다."],
+       answer:1, explain:"제목의 '역대 최고'에 작은따옴표를 사용해 수치가 갖는 의미를 강조하고 있으므로 정답은 ②예요. 댓글 창이 활성화되어 있다고 했으므로 ①은 적절하지 않아요."},
+      {q:"윗글의 매체 특성을 고려할 때, 독자의 반응으로 가장 적절한 것은?",
+       options:["\"종이 신문으로만 봐서 다른 사람 의견을 전혀 볼 수 없었어.\"","\"포털에 올라온 기사라 댓글로 다른 사람 의견도 바로 확인했어.\"","\"제목만으로는 전력 수요에 대한 어떤 정보도 알 수 없었어.\"","\"전문가 의견이 전혀 인용되지 않아 아쉬웠어.\"","\"부제가 없어서 기사 내용을 예측하기 어려웠어.\""],
+       answer:1, explain:"지문에서 댓글 창이 활성화되어 실시간 의견 교환이 가능하다고 했으므로, 이를 반영한 ②가 가장 적절해요."},
+      {q:"윗글에서 작은따옴표(' ')를 사용한 이유로 가장 적절한 것은?",
+       options:["다른 사람의 말을 그대로 인용하기 위해","강조하고자 하는 표현을 드러내기 위해","생략된 내용이 있음을 나타내기 위해","의문의 뜻을 나타내기 위해","다른 매체에서 가져온 자료임을 표시하기 위해"],
+       answer:1, explain:"'역대 최고'라는 표현을 강조하기 위해 작은따옴표를 사용했으므로 정답은 ②예요."}
+    ]
+  },
+  {
+    id:3, type:"문법", tag:"문법 · 품사",
+    passage:
+`품사는 단어를 문법적 성질이 공통되는 것끼리 묶어 놓은 갈래이다. 기능에 따라 체언(명사·대명사·수사), 용언(동사·형용사), 수식언(관형사·부사), 관계언(조사), 독립언(감탄사)으로 나뉜다. 관형사는 체언 앞에서 체언을 꾸며 주고 형태가 변하지 않으며, 부사는 주로 용언이나 문장 전체를 꾸며 준다.`,
+    questions:[
+      {q:"밑줄 친 단어의 품사가 나머지 넷과 다른 하나는?",
+       options:["그는 새 옷을 샀다.","하늘이 참 맑다.","그녀는 매우 기뻐했다.","발표를 잘 마쳤다.","빨리 와라."],
+       answer:0, explain:"①의 '새'는 체언 '옷'을 꾸미며 형태가 변하지 않는 관형사이고, 나머지는 모두 용언을 꾸미는 부사예요. 정답은 ①이에요."},
+      {q:"다음 중 조사가 사용되지 않은 문장은?",
+       options:["나는 밥을 먹었다.","철수가 학교에 간다.","영수와 민수는 친구이다.","어서 오세요.","그것은 내 책이다."],
+       answer:3, explain:"④ '어서 오세요'에는 체언에 붙는 조사가 쓰이지 않았어요. 나머지 문장에는 모두 '는/을/가/에/와/이다' 등의 조사가 포함되어 있어요. 정답은 ④예요."},
+      {q:"밑줄 친 부분이 수사로 쓰인 것은?",
+       options:["친구 셋이 모였다.","세 사람이 왔다.","학생 다섯 명이 왔다.","둘째 줄에 서라.","여섯 시에 만나자."],
+       answer:0, explain:"①의 '셋'은 조사 '이'와 결합해 체언처럼 쓰인 수사이고, 나머지는 모두 뒤의 체언을 꾸미는 수 관형사예요. 정답은 ①이에요."}
+    ]
+  },
+  {
+    id:4, type:"매체", tag:"매체 · 온라인 댓글 분석",
+    passage:
+`다음은 한 웹툰 댓글 창의 일부이다.
+
+독자1: 와 이번 화 반전 미쳤다 ㄷㄷ
+독자2: ㄹㅇㅋㅋ 작가님 복선 회수 지림
+독자3: 다음 화 언제 나와요? 궁금해서 못 참겠어요
+
+이 웹툰 플랫폼은 회차별로 독자들이 실시간으로 댓글을 남기고, 다른 독자의 댓글에 '공감' 버튼을 눌러 반응할 수 있는 기능을 제공한다.`,
+    questions:[
+      {q:"윗글에 나타난 매체 언어의 특성으로 가장 적절한 것은?",
+       options:["독자들은 서로의 반응을 전혀 확인할 수 없다.","초성이나 축약된 표현을 사용하여 빠르게 반응을 전달하고 있다.","모든 댓글이 규범에 맞는 문어체로 작성되어 있다.","댓글 기능은 독자와 작가 간의 소통을 제한한다.","이 매체는 독자의 실시간 반응을 반영할 수 없다."],
+       answer:1, explain:"'ㄷㄷ', 'ㄹㅇㅋㅋ'와 같이 초성체·축약 표현을 사용해 빠르게 반응을 전달하고 있으므로 정답은 ②예요."},
+      {q:"'공감' 버튼 기능을 통해 알 수 있는 이 매체의 특성으로 가장 적절한 것은?",
+       options:["독자는 자신의 의견을 문자로만 표현할 수 있다.","비언어적 기호(버튼)를 통해서도 반응을 표현할 수 있다.","공감 버튼은 작가만 사용할 수 있는 기능이다.","독자 간의 상호작용은 댓글을 통해서만 가능하다.","이 기능은 다른 매체에서는 찾아보기 어려운 기능이다."],
+       answer:1, explain:"문자로 된 댓글 외에 '공감' 버튼이라는 비언어적 기호로도 반응을 표현할 수 있으므로 정답은 ②예요."},
+      {q:"'독자2'의 댓글에서 확인할 수 있는 매체 언어의 특징으로 가장 적절한 것은?",
+       options:["규범에 맞는 표준어만을 사용하고 있다.","초성체와 신조어를 활용하여 축약된 표현을 쓰고 있다.","문장 성분을 모두 갖춘 완결된 문장을 사용하고 있다.","높임 표현을 사용하여 공손함을 드러내고 있다.","의문문의 형식으로 질문하고 있다."],
+       answer:1, explain:"'ㄹㅇㅋㅋ'와 같은 초성체·신조어를 사용해 축약된 표현을 쓰고 있으므로 정답은 ②예요."}
+    ]
+  },
+  {
+    id:5, type:"문법", tag:"문법 · 피동과 사동",
+    passage:
+`능동 표현을 피동 표현으로 바꾸면 동작의 주체보다 그 동작을 당하는 대상에 초점이 놓인다. 피동은 주로 동사 어간에 '-이-, -히-, -리-, -기-'가 붙어 실현된다. 사동은 주어가 남에게 동작을 하게 하는 것으로, 어간에 '-이-, -히-, -리-, -기-, -우-, -구-, -추-' 등이 붙어 실현된다. 두 표현 모두 같은 접미사가 쓰이는 경우가 있어 문맥으로 구별해야 한다.`,
+    questions:[
+      {q:"밑줄 친 부분이 피동 표현인 것은?",
+       options:["도둑이 경찰에게 잡혔다.","엄마가 아이에게 옷을 입혔다.","철수가 동생을 울렸다.","선생님이 학생들에게 책을 읽혔다.","누나가 동생에게 밥을 먹였다."],
+       answer:0, explain:"①은 도둑이 '잡는' 동작을 당하는 것을 표현한 피동문이고, 나머지는 모두 누군가가 남에게 동작을 하게 하는 사동문이에요. 정답은 ①이에요."},
+      {q:"다음 중 사동 표현이 사용된 문장은?",
+       options:["얼음이 녹는다.","선생님이 학생을 웃겼다.","공이 굴러갔다.","문이 열렸다.","벽에 그림이 걸렸다."],
+       answer:1, explain:"②는 선생님이 학생을 '웃게 만든' 것이므로 사동 표현이에요. ④,⑤는 피동 표현, ①,③은 피·사동이 아닌 평범한 자동사예요. 정답은 ②예요."},
+      {q:"'쥐가 고양이에게 잡혔다.'를 능동 표현으로 바르게 바꾼 것은?",
+       options:["고양이가 쥐를 잡았다.","쥐가 고양이를 잡았다.","고양이에게 쥐가 잡았다.","쥐가 고양이에게 잡게 했다.","고양이가 쥐에게 잡혔다."],
+       answer:0, explain:"피동문의 부사어 '고양이에게'는 능동문의 주어가 되고, 주어 '쥐가'는 목적어가 되어 '고양이가 쥐를 잡았다.'가 돼요. 정답은 ①이에요."}
+    ]
+  }
+];
+
+/* ======================= 공통 유틸 ======================= */
+const CIRC = ["①","②","③","④","⑤"];
+const STORE_KEY = "unmae_v1_state";
+
+function todayStr(d=new Date()){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function fmtDateLabel(d=new Date()){
+  const days=["일","월","화","수","목","금","토"];
+  return `${d.getMonth()+1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+}
+function fmtMMSS(sec){
+  const m=String(Math.floor(sec/60)).padStart(2,"0");
+  const s=String(sec%60).padStart(2,"0");
+  return `${m}:${s}`;
+}
+function escapeHtml(str){
+  return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    const s = raw? JSON.parse(raw) : {};
+    return {
+      history: s.history || {},
+      sessionTimes: s.sessionTimes || [],
+      wrongBank: s.wrongBank || [],
+      bonusToday: s.bonusToday || {date:"", count:0},
+    };
+  }catch(e){ return {history:{}, sessionTimes:[], wrongBank:[], bonusToday:{date:"", count:0}}; }
+}
+function saveState(s){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catch(e){} }
+
+const FREE_BONUS_PER_DAY = 2; // 광고 없이 바로 주는 보너스 세트 수
+function getBonusCount(){
+  return (state.bonusToday && state.bonusToday.date===todayKey) ? state.bonusToday.count : 0;
+}
+function addBonusCount(){
+  state.bonusToday = { date: todayKey, count: getBonusCount()+1 };
+  saveState(state);
+}
+function calcStreak(history, fromDateStr){
+  let streak=0, d=new Date(fromDateStr+"T00:00:00");
+  while(history[todayStr(d)]){ streak++; d.setDate(d.getDate()-1); }
+  return streak;
+}
+function calcAverage(times){
+  if(!times || !times.length) return null;
+  return Math.round(times.reduce((a,b)=>a+b,0)/times.length);
+}
+function dayIndexFor(dateStr){
+  const base=new Date("2024-01-01T00:00:00");
+  const cur=new Date(dateStr+"T00:00:00");
+  const days=Math.floor((cur-base)/86400000);
+  return ((days % QUESTION_SETS.length)+QUESTION_SETS.length)%QUESTION_SETS.length;
+}
+function getSetById(id){ return QUESTION_SETS.find(s=>s.id===id); }
+function getQuestionByQid(qid){
+  const [setId, qi] = qid.split("-").map(Number);
+  const set = getSetById(setId);
+  if(!set) return null;
+  const qq = set.questions[qi];
+  return { qid, setId, tag:set.tag, passage:set.passage, q:qq.q, options:qq.options, answer:qq.answer, explain:qq.explain };
+}
+function buildSessionItems(set){
+  return set.questions.map((qq,i)=>({
+    qid:`${set.id}-${i}`, setId:set.id, tag:set.tag, passage:set.passage,
+    q:qq.q, options:qq.options, answer:qq.answer, explain:qq.explain
+  }));
+}
+
+let state = loadState();
+const todayKey = todayStr();
+
+function showToast(msg){
+  let t = document.getElementById("toastEl");
+  if(!t){
+    t = document.createElement("div");
+    t.id="toastEl"; t.className="toast";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+const root = document.getElementById("app");
+
+/* ======================= 1. 스플래시 ======================= */
+function renderSplash(){
+  root.innerHTML = `
+    <div class="splash">
+      <div class="mark">5</div>
+      <h1>수능 언매 5분</h1>
+      <p>등굣길 5분, 언매 감각 유지</p>
+    </div>
+  `;
+  // 데이터 로딩을 흉내내는 짧은 지연 후 홈으로 전환 (1.1초)
+  setTimeout(routeToInitialScreen, 1100);
+}
+
+/* 앱인토스 "주요 기능" 딥링크 진입점.
+   intoss://{appName}/?screen=review  → 오답 복습으로 바로 진입
+   intoss://{appName}/?screen=practice → 영역별 연습 화면으로 바로 진입
+   intoss://{appName}/?screen=daily   → 오늘의 5분 언매 바로 시작
+   파라미터가 없거나 알 수 없으면 홈 화면으로 진입 */
+function routeToInitialScreen(){
+  const screen = new URLSearchParams(location.search).get("screen");
+  if(screen==="review" && state.wrongBank.length>0){
+    startQuiz("review");
+  } else if(screen==="practice"){
+    renderAreaPicker();
+  } else if(screen==="daily" && !state.history[todayKey]){
+    startQuiz("daily");
+  } else {
+    renderHome();
+  }
+}
+
+/* ======================= 2. 홈 ======================= */
+function renderHome(){
+  const streak = calcStreak(state.history, todayKey);
+  const avg = calcAverage(state.sessionTimes);
+  const doneToday = state.history[todayKey];
+  const wrongCount = state.wrongBank.length;
+
+  root.innerHTML = `
+  <div class="screen">
+    <header class="top">
+      <div class="logo-chip">5</div>
+      <div>
+        <div class="title">수능 언매 5분</div>
+        <div class="sub">${fmtDateLabel()}</div>
+      </div>
+    </header>
+
+    <div class="card motive-card">
+      <div class="motive-pill">
+        <div class="big">🔥 ${streak}일</div>
+        <div class="lbl">연속 풀이 중</div>
+      </div>
+      <div class="motive-pill">
+        <div class="big">${avg!=null ? fmtMMSS(avg) : "–:–"}</div>
+        <div class="lbl">평균 풀이 시간</div>
+      </div>
+    </div>
+
+    <div class="cta-wrap">
+      ${doneToday ? `<div class="done-chip">✅ 오늘 학습 완료</div>` : `<div class="cta-sub">오늘의 언매 3문제, 5분 안에 풀어볼까요?</div>`}
+      <button class="primary" id="ctaBtn">${doneToday ? "오늘 결과 다시 보기" : "오늘의 5분 언매 시작"}</button>
+    </div>
+
+    <div class="secrow">
+      <button class="secondary-tile" id="wrongBtn">오답 복습하기<span class="sub">${wrongCount>0 ? wrongCount+"문제 대기 중" : "기록 없음"}</span></button>
+      <button class="secondary-tile" id="areaBtn">영역별 연습<span class="sub">문법 · 매체</span></button>
+    </div>
+
+    <footer class="foot">하루 딱 5분, 언어와 매체 감각을 유지해요.</footer>
+  </div>
+  `;
+
+  document.getElementById("ctaBtn").onclick = () => {
+    if(doneToday){
+      const items = doneToday.results.map(r => getQuestionByQid(r.qid));
+      const answersMap = {}; doneToday.results.forEach(r=>answersMap[r.qid]=r.chosen);
+      renderResult({items, answersMap, elapsedSeconds:doneToday.seconds, mode:"daily"});
+    } else {
+      startQuiz("daily");
+    }
+  };
+  document.getElementById("wrongBtn").onclick = () => {
+    if(wrongCount===0){ showToast("아직 틀린 문제가 없어요! 완벽해요 🎉"); return; }
+    startQuiz("review");
+  };
+  document.getElementById("areaBtn").onclick = renderAreaPicker;
+}
+
+/* ======================= 영역별 연습 picker ======================= */
+function renderAreaPicker(){
+  root.innerHTML = `
+  <div class="screen">
+    <div class="backbar">
+      <div class="back-btn" id="backHome">←</div>
+      <span>영역별 연습</span>
+    </div>
+    <div class="area-opt" data-type="문법">
+      <div class="emo">🔤</div>
+      <div class="txt"><b>문법만 연습</b><span>음운 · 품사 · 문장 유형</span></div>
+    </div>
+    <div class="area-opt" data-type="매체">
+      <div class="emo">📱</div>
+      <div class="txt"><b>매체만 연습</b><span>뉴스 · SNS · 웹툰 자료 유형</span></div>
+    </div>
+    <div class="area-opt disabled">
+      <div class="emo">🗣️</div>
+      <div class="txt"><b>화법과 작문</b><span>준비 중</span></div>
+    </div>
+    <div class="area-opt disabled">
+      <div class="emo">📖</div>
+      <div class="txt"><b>문학</b><span>준비 중</span></div>
+    </div>
+    <div class="area-opt disabled">
+      <div class="emo">📰</div>
+      <div class="txt"><b>비문학</b><span>준비 중</span></div>
+    </div>
+  </div>
+  `;
+  document.getElementById("backHome").onclick = renderHome;
+  root.querySelectorAll(".area-opt[data-type]").forEach(el=>{
+    el.onclick = () => {
+      const type = el.dataset.type;
+      const pool = QUESTION_SETS.filter(s=>s.type===type);
+      const pick = pool[Math.floor(Math.random()*pool.length)];
+      startQuiz("practice", pick);
+    };
+  });
+}
+
+/* ======================= 3. 퀴즈 엔진 ======================= */
+let session = null;
+let quizInterval = null;
+
+function startQuiz(mode, forcedSet){
+  let items;
+  if(mode==="daily"){
+    items = buildSessionItems(QUESTION_SETS[dayIndexFor(todayKey)]);
+  } else if(mode==="practice"){
+    items = buildSessionItems(forcedSet);
+  } else if(mode==="review"){
+    items = state.wrongBank.map(getQuestionByQid).filter(Boolean);
+  }
+  session = {
+    mode, items, index:0, answers:{},
+    timerMode: mode==="daily" ? "countdown" : "countup",
+    seconds: mode==="daily" ? 300 : 0,
+    paused:false,
+  };
+  renderQuizItem();
+  clearInterval(quizInterval);
+  quizInterval = setInterval(tickTimer, 1000);
+}
+
+function tickTimer(){
+  if(!session || session.paused) return;
+  if(session.timerMode==="countdown"){
+    session.seconds--;
+    updateTimerDisplay();
+    if(session.seconds<=0){ clearInterval(quizInterval); finalizeQuiz(true); }
+  } else {
+    session.seconds++;
+    updateTimerDisplay();
+  }
+}
+function updateTimerDisplay(){
+  const el = document.getElementById("quizTimer");
+  if(!el) return;
+  el.textContent = fmtMMSS(Math.max(session.seconds,0));
+  el.classList.toggle("low", session.timerMode==="countdown" && session.seconds<=30);
+}
+
+function renderQuizItem(){
+  const it = session.items[session.index];
+  const prevIt = session.items[session.index-1];
+  const defaultTab = (session.index===0 || !prevIt || prevIt.passage!==it.passage) ? "passage" : "question";
+  session.activeTab = defaultTab;
+
+  const isLast = session.index === session.items.length-1;
+  const modeLabel = session.mode==="daily" ? "오늘의 언매" : session.mode==="practice" ? "영역별 연습" : "오답 복습";
+
+  root.innerHTML = `
+  <div class="screen" style="position:relative;">
+    <div class="quiz-topbar">
+      <div class="prog">${session.index+1} / ${session.items.length} · ${modeLabel}</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="timer" id="quizTimer">${fmtMMSS(session.seconds)}</div>
+        <button class="pause-btn" id="pauseBtn">⏸</button>
+      </div>
+    </div>
+
+    <div class="tabrow">
+      <button id="tabPassage" class="${defaultTab==='passage'?'active':''}">지문 보기</button>
+      <button id="tabQuestion" class="${defaultTab==='question'?'active':''}">문제 보기</button>
+    </div>
+
+    <div class="card" id="contentCard" style="position:relative;">
+      <div id="passageView" style="display:${defaultTab==='passage'?'block':'none'};">
+        <span class="tag">${it.tag}</span>
+        <div class="passage-box" style="margin-top:10px;">${escapeHtml(it.passage)}</div>
+      </div>
+      <div id="questionView" class="q-area" style="display:${defaultTab==='question'?'block':'none'};">
+        <div class="q-title">${escapeHtml(it.q)}</div>
+        <div id="optsWrap"></div>
+      </div>
+    </div>
+
+    <div class="quiz-bottom">
+      <button class="primary" id="nextBtn" disabled>${isLast ? "채점하기" : "다음 문제"}</button>
+    </div>
+  </div>
+  `;
+
+  const optsWrap = document.getElementById("optsWrap");
+  it.options.forEach((opt, oi)=>{
+    const el = document.createElement("div");
+    el.className = "opt";
+    el.innerHTML = `<span class="circ">${CIRC[oi]}</span><span>${escapeHtml(opt)}</span>`;
+    el.onclick = () => {
+      session.answers[it.qid] = oi;
+      optsWrap.querySelectorAll(".opt").forEach(o=>o.classList.remove("selected"));
+      el.classList.add("selected");
+      document.getElementById("nextBtn").disabled = false;
+    };
+    optsWrap.appendChild(el);
+  });
+  if(session.answers[it.qid]!==undefined){
+    document.getElementById("nextBtn").disabled = false;
+    optsWrap.children[session.answers[it.qid]].classList.add("selected");
+  }
+
+  document.getElementById("tabPassage").onclick = () => switchTab("passage");
+  document.getElementById("tabQuestion").onclick = () => switchTab("question");
+  document.getElementById("nextBtn").onclick = () => {
+    if(isLast){ clearInterval(quizInterval); finalizeQuiz(false); }
+    else { session.index++; renderQuizItem(); }
+  };
+  document.getElementById("pauseBtn").onclick = togglePause;
+}
+function switchTab(tab){
+  session.activeTab = tab;
+  document.getElementById("tabPassage").classList.toggle("active", tab==="passage");
+  document.getElementById("tabQuestion").classList.toggle("active", tab==="question");
+  document.getElementById("passageView").style.display = tab==="passage" ? "block":"none";
+  document.getElementById("questionView").style.display = tab==="question" ? "block":"none";
+}
+function togglePause(){
+  session.paused = !session.paused;
+  const card = document.getElementById("contentCard");
+  let overlay = document.getElementById("pauseOverlay");
+  if(session.paused){
+    if(!overlay){
+      overlay = document.createElement("div");
+      overlay.id="pauseOverlay"; overlay.className="pause-overlay";
+      overlay.innerHTML = `<div class="emo">⏸</div><div style="font-weight:800;">일시정지됨</div><button class="primary" style="width:auto;padding:12px 26px;" id="resumeBtn">계속하기</button>`;
+      card.appendChild(overlay);
+      document.getElementById("resumeBtn").onclick = togglePause;
+    }
+  } else {
+    if(overlay) overlay.remove();
+  }
+}
+
+/* ======================= 채점 & 결과 ======================= */
+function finalizeQuiz(forced){
+  const elapsed = session.timerMode==="countdown" ? (300 - Math.max(session.seconds,0)) : session.seconds;
+  const results = session.items.map(it => ({
+    qid: it.qid,
+    chosen: session.answers[it.qid] !== undefined ? session.answers[it.qid] : -1,
+    correct: session.answers[it.qid] === it.answer
+  }));
+  const score = results.filter(r=>r.correct).length;
+
+  // 오답노트 갱신
+  results.forEach(r=>{
+    const idx = state.wrongBank.indexOf(r.qid);
+    if(r.correct){ if(idx>-1) state.wrongBank.splice(idx,1); }
+    else { if(idx===-1) state.wrongBank.push(r.qid); }
+  });
+
+  if(session.mode==="daily"){
+    state.history[todayKey] = { setId: session.items[0].setId, score, total: session.items.length, seconds: elapsed, results };
+    state.sessionTimes.push(elapsed);
+  }
+  saveState(state);
+
+  const answersMap = {}; results.forEach(r=>answersMap[r.qid]=r.chosen);
+  renderResult({ items: session.items, answersMap, elapsedSeconds: elapsed, mode: session.mode });
+}
+
+function renderResult({items, answersMap, elapsedSeconds, mode}){
+  const total = items.length;
+  const score = items.filter(it => answersMap[it.qid]===it.answer).length;
+  const isDaily = mode==="daily";
+  const metGoal = elapsedSeconds<=300;
+  const bonusCount = getBonusCount();
+  const freeLeft = Math.max(0, FREE_BONUS_PER_DAY - bonusCount);
+  const moreBtnHtml = freeLeft>0
+    ? `<button class="bonus-btn" id="moreBtn">➕ 1세트 더 풀기 <span style="opacity:.75;font-weight:700;">(무료 ${freeLeft}회 남음)</span></button>`
+    : `<button class="ad-btn" id="moreBtn">📺 광고 보고 1세트 더 풀기</button>`;
+
+  root.innerHTML = `
+  <div class="screen">
+    <div class="card score-card">
+      <div class="score">${score}<span> / ${total}</span></div>
+      ${isDaily ? `
+        <div class="time-line">${fmtMMSS(elapsedSeconds)} 컷!</div>
+        <div class="goal-badge ${metGoal?'good':'bad'}">${metGoal ? "5분 목표 성공 🎯" : "5분 목표 살짝 초과"}</div>
+      ` : `
+        <div class="time-line">총 소요 시간 ${fmtMMSS(elapsedSeconds)}</div>
+      `}
+    </div>
+
+    <div class="card" id="reviewList"></div>
+
+    <div class="result-actions">
+      <button class="share-btn" id="shareBtn">친구에게 기록 공유하기</button>
+      ${moreBtnHtml}
+      <button class="ghost" id="homeBtn">홈으로</button>
+    </div>
+  </div>
+  `;
+
+  const list = document.getElementById("reviewList");
+  items.forEach((it, i) => {
+    const chosen = answersMap[it.qid];
+    const correct = chosen === it.answer;
+    const row = document.createElement("div");
+    row.className = "review-row";
+    row.innerHTML = `
+      <div class="mark ${correct?'o':'x'}">${correct?'O':'X'}</div>
+      <div class="rtxt">${i+1}번 문제</div>
+      <div class="chev">▾</div>
+    `;
+    const exp = document.createElement("div");
+    exp.className = "review-explain";
+    exp.innerHTML = `<b>${CIRC[it.answer]} 정답.</b> ${escapeHtml(it.explain)}`;
+    row.onclick = () => exp.classList.toggle("show");
+    list.appendChild(row);
+    list.appendChild(exp);
+  });
+
+  document.getElementById("homeBtn").onclick = renderHome;
+  document.getElementById("shareBtn").onclick = () => doShare(isDaily, elapsedSeconds);
+  document.getElementById("moreBtn").onclick = freeLeft>0 ? startFreeBonusSet : openAdModal;
+}
+
+function startFreeBonusSet(){
+  addBonusCount();
+  const randIdx = Math.floor(Math.random()*QUESTION_SETS.length);
+  startQuiz("practice", QUESTION_SETS[randIdx]);
+}
+
+function doShare(isDaily, elapsedSeconds){
+  const text = isDaily
+    ? `오늘의 5분 언매 ${fmtMMSS(elapsedSeconds)} 컷! 너는 몇 분 걸림?`
+    : `언매 연습 ${fmtMMSS(elapsedSeconds)} 컷! 너는 몇 분 걸림?`;
+  if(navigator.share){
+    navigator.share({text}).catch(()=>{ copyToClipboard(text); });
+  } else {
+    copyToClipboard(text);
+  }
+}
+function copyToClipboard(text){
+  try{
+    navigator.clipboard.writeText(text).then(
+      ()=>showToast("복사했어요! 친구에게 붙여넣기 해보세요"),
+      ()=>showToast(text)
+    );
+  }catch(e){ showToast(text); }
+}
+
+/* 보상형 광고 자리 — TODO: 실제 서비스에서는 @apps-in-toss/web-framework의
+   보상형 광고 API로 교체하세요. 지금은 테스트용 스텁입니다. */
+function openAdModal(){
+  const back = document.createElement("div");
+  back.className = "modal-back";
+  back.innerHTML = `
+    <div class="modal-box">
+      <div class="emo">📺</div>
+      <h3>보상형 광고 (준비 중)</h3>
+      <p>실제 서비스에서는 여기에 토스 보상형 광고가 연결돼요.<br>지금은 테스트로 바로 보너스 세트를 드릴게요!</p>
+      <button class="primary" id="adWatchBtn">광고 시청 완료 (테스트)</button>
+    </div>
+  `;
+  document.body.appendChild(back);
+  document.getElementById("adWatchBtn").onclick = () => {
+    back.remove();
+    addBonusCount();
+    const randIdx = Math.floor(Math.random()*QUESTION_SETS.length);
+    startQuiz("practice", QUESTION_SETS[randIdx]);
+  };
+}
+
+/* ======================= 시작 ======================= */
+renderSplash();
+</script>
+</body>
+</html>
